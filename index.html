@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuis Pertemuan 12 – Gerak Harmonis Sederhana | Fisika Dasar</title>
+<style>
+:root{
+  --navy:#14307a; --navy-d:#0c1f55; --blue:#2a5cc7; --sky:#eaf1ff; --yellow:#ffc928;
+  --ink:#16213e; --muted:#5b6785; --line:#d5def2; --bg:#f3f6fc; --card:#ffffff;
+  --ok:#17803d; --ok-bg:#e6f6ec; --bad:#c0392b; --bad-bg:#fdecea;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+header.top{background:linear-gradient(135deg,var(--navy-d),var(--navy) 60%,var(--blue));color:#fff;padding:26px 16px 30px;border-bottom:5px solid var(--yellow)}
+header.top .in{max-width:860px;margin:0 auto}
+header.top small{opacity:.85;font-size:.9rem}
+header.top h1{margin:6px 0 4px;font-size:1.65rem;line-height:1.25}
+header.top p{margin:0;opacity:.92}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:18px;box-shadow:0 2px 10px rgba(20,48,122,.06)}
+h2{margin:0 0 12px;color:var(--navy);font-size:1.25rem}
+label{display:block;font-weight:600;margin:14px 0 6px;color:var(--navy)}
+input[type=text],select{width:100%;padding:11px 12px;font-size:1rem;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus,button:focus-visible{outline:3px solid rgba(42,92,199,.35);outline-offset:1px;border-color:var(--blue)}
+.btn{display:inline-block;border:0;border-radius:8px;padding:11px 20px;font-size:1rem;font-weight:600;cursor:pointer;font-family:inherit;background:var(--navy);color:#fff}
+.btn:hover{background:var(--blue)}
+.btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.alt:hover{background:var(--sky)}
+.btn.gold{background:var(--yellow);color:var(--navy-d)}
+.btn.gold:hover{background:#ffd75c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.info{background:var(--sky);border-left:4px solid var(--blue);padding:12px 14px;border-radius:6px;margin:14px 0;font-size:.95rem}
+.info ul{margin:6px 0 0 18px;padding:0}
+.err{color:var(--bad);font-weight:600;margin-top:10px;min-height:1.2em}
+.hidden{display:none!important}
+
+/* quiz */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 8px}
+.bar .meta{display:flex;justify-content:space-between;gap:10px;font-size:.92rem;color:var(--muted);flex-wrap:wrap}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--yellow));transition:width .25s}
+.qno{color:var(--blue);font-weight:700;font-size:.95rem}
+.qtext{font-size:1.12rem;font-weight:600;margin:6px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;font-size:1rem;font-family:inherit;color:var(--ink)}
+.opt:hover{border-color:var(--blue);background:var(--sky)}
+.opt .l{flex:0 0 28px;height:28px;border-radius:50%;background:var(--sky);color:var(--navy);font-weight:700;display:grid;place-items:center;font-size:.9rem}
+.opt.sel{border-color:var(--navy);background:var(--sky)}
+.opt.sel .l{background:var(--navy);color:#fff}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:6px}
+.grid button{padding:7px 0;border:1.5px solid var(--line);background:#fff;border-radius:6px;font-weight:600;cursor:pointer;color:var(--muted);font-family:inherit}
+.grid button.done{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grid button.cur{outline:3px solid var(--yellow)}
+@media(max-width:560px){.grid{grid-template-columns:repeat(6,1fr)}}
+
+/* result */
+.score{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{width:130px;height:130px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--navy) calc(var(--p)*1%),var(--line) 0);flex:0 0 auto}
+.ring div{width:98px;height:98px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring b{font-size:1.9rem;color:var(--navy)}
+.ring span{font-size:.75rem;color:var(--muted)}
+table.id{border-collapse:collapse;width:100%;margin-bottom:6px}
+table.id td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.id td:first-child{width:120px;color:var(--muted)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:6px 12px;border-radius:99px;font-weight:600;font-size:.92rem}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.neu{background:var(--sky);color:var(--navy)}
+.rv{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.rv.ok{border-left-color:var(--ok)}
+.rv.bad{border-left-color:var(--bad)}
+.rv h3{margin:0 0 6px;font-size:1rem}
+.rv .o{padding:5px 9px;border-radius:6px;margin:4px 0;font-size:.95rem}
+.rv .o.c{background:var(--ok-bg);color:#0f5c2b;font-weight:600}
+.rv .o.w{background:var(--bad-bg);color:#8e281d;font-weight:600}
+.rv .ex{margin-top:8px;background:var(--sky);padding:9px 12px;border-radius:6px;font-size:.93rem}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:11pt}
+  header.top{background:#fff!important;color:#000;border-bottom:3px solid #14307a;padding:0 0 8px}
+  .no-print,.actions,footer{display:none!important}
+  .card{box-shadow:none;border:0;padding:0;margin-top:10px}
+  .wrap{padding:0;max-width:none}
+  .ring{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rv,.rv .o,.rv .ex,.chip{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <small>Universitas Bina Sarana Informatika · Fisika Dasar</small>
+    <h1>Kuis Pertemuan ke-12: Gerak Harmonis Sederhana</h1>
+    <p>Dari Fisika Dasar ke Keandalan Industri · Program Studi Teknik Industri</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="screenStart" class="card">
+    <h2>Data Mahasiswa</h2>
+    <div class="info">
+      <b>Petunjuk pengerjaan</b>
+      <ul>
+        <li>Kuis terdiri dari <b>30 soal pilihan ganda</b>, masing-masing bernilai sama.</li>
+        <li>Kuis hanya dapat dikerjakan <b>satu kali</b> untuk setiap NIM.</li>
+        <li>Setelah dikumpulkan, Anda akan melihat nilai dan pembahasan setiap soal.</li>
+        <li>Hasil dapat disimpan sebagai PDF dengan tombol <b>Simpan ke PDF</b>.</li>
+      </ul>
+    </div>
+    <label for="nama">Nama Lengkap</label>
+    <input type="text" id="nama" autocomplete="name" placeholder="Contoh: Budi Santoso">
+    <label for="nim">NIM</label>
+    <input type="text" id="nim" inputmode="numeric" autocomplete="off" placeholder="Contoh: 19240001">
+    <label for="prodi">Program Studi</label>
+    <select id="prodi">
+      <option>Teknik Industri</option>
+      <option>Teknologi Komputer</option>
+      <option>Sistem Informasi</option>
+      <option>Teknik Informatika</option>
+      <option>Lainnya</option>
+    </select>
+    <div class="err" id="startErr" role="alert"></div>
+    <div style="margin-top:14px"><button class="btn gold" id="btnStart">Mulai Kuis</button></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="screenQuiz" class="hidden">
+    <div class="bar">
+      <div class="meta"><span id="who"></span><span id="counter"></span></div>
+      <div class="prog"><i id="progBar"></i></div>
+    </div>
+    <div class="card" style="margin-top:8px">
+      <div class="qno" id="qno"></div>
+      <div class="qtext" id="qtext"></div>
+      <div id="opts"></div>
+      <div class="nav">
+        <button class="btn alt" id="btnPrev">Sebelumnya</button>
+        <button class="btn" id="btnNext">Berikutnya</button>
+      </div>
+    </div>
+    <div class="card">
+      <b style="color:var(--navy)">Navigasi soal</b>
+      <div class="grid" id="grid"></div>
+      <div style="margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button class="btn gold" id="btnFinish">Kumpulkan Jawaban</button>
+        <span id="unans" style="color:var(--muted);font-size:.92rem"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="screenResult" class="hidden">
+    <div class="card">
+      <h2>Hasil Kuis</h2>
+      <div id="lockNote" class="info hidden">NIM ini sudah pernah mengerjakan kuis. Berikut hasil yang tersimpan.</div>
+      <table class="id">
+        <tr><td>Nama</td><td id="rNama"></td></tr>
+        <tr><td>NIM</td><td id="rNim"></td></tr>
+        <tr><td>Program Studi</td><td id="rProdi"></td></tr>
+        <tr><td>Mata Kuliah</td><td>Fisika Dasar – Pertemuan ke-12 (Gerak Harmonis Sederhana)</td></tr>
+        <tr><td>Waktu</td><td id="rTime"></td></tr>
+      </table>
+      <div class="score">
+        <div class="ring" id="ring"><div><span><b id="rScore">0</b><br><span>dari 100</span></span></div></div>
+        <div>
+          <div style="font-size:1.25rem;font-weight:700;color:var(--navy)" id="rPred"></div>
+          <div class="chips">
+            <span class="chip ok" id="cOk"></span>
+            <span class="chip bad" id="cBad"></span>
+            <span class="chip neu" id="cEmpty"></span>
+          </div>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <button class="btn gold" id="btnPdf">Simpan ke PDF</button>
+        <button class="btn alt" id="btnTop">Kembali ke atas</button>
+      </div>
+      <p class="no-print" style="color:var(--muted);font-size:.9rem;margin:10px 0 0">Pada jendela cetak, pilih tujuan <b>Save as PDF</b> (Simpan sebagai PDF).</p>
+    </div>
+    <h2 style="margin:24px 0 0;color:var(--navy)">Pembahasan Lengkap</h2>
+    <div id="review"></div>
+  </section>
+
+  <footer>Fisika Dasar · Teknik Industri · Universitas Bina Sarana Informatika</footer>
+</div>
+
+<script>
+/* ===== BANK SOAL ===== */
+function mk(q, correct, wrong, pos, e){
+  var o = wrong.slice(); o.splice(pos, 0, correct);
+  return {q:q, o:o, a:pos, e:e};
+}
+var QUESTIONS = [
+mk("Manakah pernyataan yang paling tepat tentang syarat Gerak Harmonis Sederhana (GHS)?",
+  "Gaya pemulih sebanding dengan simpangan dan arahnya selalu menuju titik keseimbangan",
+  ["Gaya pemulih konstan dan searah dengan simpangan","Gaya pemulih sebanding dengan kuadrat simpangan dan searah simpangan","Gaya pemulih tidak bergantung pada besar simpangan"],1,
+  "GHS adalah gerak bolak-balik periodik akibat gaya pemulih (restoring force) yang sebanding dengan simpangan dan selalu berlawanan arah dengan simpangan (F ∝ −x), sehingga selalu menuju titik keseimbangan."),
+
+mk("Pernyataan yang benar mengenai amplitudo (A) pada GHS adalah ...",
+  "Besaran skalar yang selalu positif (|A|) dengan satuan meter",
+  ["Bernilai negatif jika benda berada di kiri titik setimbang","Besaran vektor yang arahnya mengikuti simpangan","Selalu bernilai nol di titik keseimbangan"],3,
+  "Amplitudo adalah simpangan maksimum dari titik keseimbangan, berupa besaran skalar yang selalu positif. Tanda (+) dan (−) hanya menunjukkan ARAH simpangan x (kanan/kiri atau atas/bawah), bukan nilai amplitudo."),
+
+mk("Tanda negatif pada rumus gaya pemulih F = −kx menunjukkan bahwa ...",
+  "arah gaya selalu berlawanan dengan arah simpangan",
+  ["gaya selalu bernilai negatif","pegas selalu dalam keadaan tertekan","gaya mengecil jika simpangan membesar"],2,
+  "Tanda minus memastikan gaya SELALU berlawanan arah dengan simpangan. Jika benda berada di kanan (x > 0) maka F ke kiri, dan sebaliknya. Inilah yang memaksa benda kembali ke titik keseimbangan (equilibrium point)."),
+
+mk("Penyebab munculnya gaya pemulih pada sistem pegas dan pada ayunan bandul secara berurutan adalah ...",
+  "elastisitas bahan pegas; komponen gaya gravitasi (mg sin θ)",
+  ["gravitasi bumi; elastisitas tali","gaya gesek udara; gaya sentrifugal","gaya apung; tegangan tali"],1,
+  "Pada pegas, molekul logam menentang deformasi sehingga timbul F = −kx (Hukum Hooke). Pada bandul, komponen tangensial gaya gravitasi mg sin θ menarik bandul kembali ke titik terendah, sehingga F = −mg sin θ."),
+
+mk("Pada GHS, hubungan antara percepatan dan simpangan dinyatakan oleh ...",
+  "a = −ω²x, selalu menuju titik keseimbangan",
+  ["a = +ω²x, menjauhi titik keseimbangan","a = ω²A, konstan di semua posisi","a = 0 di setiap posisi"],0,
+  "Syarat GHS: percepatan selalu menuju titik keseimbangan dan sebanding dengan simpangan, a = −ω²x. Percepatan bernilai maksimum di simpangan maksimum dan nol di titik keseimbangan."),
+
+mk("Pada waterpass (spirit level), gelembung udara berada tepat di tengah di antara dua garis batas. Hal ini berarti ...",
+  "permukaan datar sempurna dan alat berada pada kesetimbangan (F pemulih = 0)",
+  ["permukaan miring dan gaya pemulih maksimum","cairan di dalam tabung tidak dipengaruhi gravitasi","gelembung bergerak dengan kecepatan maksimum"],2,
+  "Gravitasi menarik cairan ke bawah sehingga mendorong gelembung udara ke puncak lengkungan tabung (gaya apung berperan sebagai gaya pemulih). Saat gelembung tepat di tengah, posisi setimbang stabil dan permukaannya datar."),
+
+mk("Bandul unting-unting (plumb bob) dipakai sebagai acuan vertikal karena pada keadaan setimbang ...",
+  "θ = 0, gaya pemulih nol, dan tali menunjuk tepat ke pusat bumi",
+  ["θ = 90° dan gaya pemulih maksimum","tali selalu miring mengikuti dinding","massa bandul tidak mengalami gaya gravitasi"],3,
+  "Saat bandul disimpangkan, komponen gravitasi mg sin θ menariknya kembali. Saat θ = 0 (vertikal), gaya pemulih = 0 dan bandul diam menunjuk ke pusat bumi, sehingga menjadi acuan tegak lurus yang sempurna."),
+
+mk("Sebuah benda bergetar 40 kali dalam waktu 10 sekon. Periode getarannya adalah ...",
+  "0,25 s",
+  ["4 s","0,4 s","2,5 s"],0,
+  "T = t/n = 10 s / 40 = 0,25 s. Periode adalah waktu yang diperlukan untuk satu getaran penuh."),
+
+mk("Sebuah mesin bergetar 90 kali dalam 30 sekon. Frekuensi getaran mesin tersebut adalah ...",
+  "3 Hz",
+  ["0,33 Hz","60 Hz","2.700 Hz"],1,
+  "f = n/t = 90/30 = 3 Hz. Artinya mesin bergetar 3 kali setiap sekon."),
+
+mk("Suatu getaran memiliki frekuensi 5 Hz. Periodenya adalah ...",
+  "0,2 s",
+  ["5 s","0,5 s","2 s"],2,
+  "T = 1/f = 1/5 = 0,2 s."),
+
+mk("Mesin bergetar dengan frekuensi 4 Hz. Frekuensi sudutnya (ω) adalah ...",
+  "8π ≈ 25,12 rad/s",
+  ["4π ≈ 12,56 rad/s","4 rad/s","16π ≈ 50,24 rad/s"],3,
+  "ω = 2πf = 2π(4) = 8π ≈ 25,12 rad/s. Frekuensi sudut menyatakan perubahan sudut fase per detik."),
+
+mk("Sebuah pegas dengan k = 100 N/m dibebani massa 1 kg. Periode getarannya adalah ...",
+  "≈ 0,63 s",
+  ["≈ 6,28 s","≈ 0,31 s","≈ 1,57 s"],0,
+  "T = 2π√(m/k) = 2π√(1/100) = 2π/10 ≈ 0,63 s."),
+
+mk("Pada sistem pegas-massa, jika massa benda dijadikan 4 kali semula dan konstanta pegas tetap, periode getarannya menjadi ...",
+  "2 kali semula",
+  ["4 kali semula","setengah kali semula","tetap"],2,
+  "T = 2π√(m/k) sehingga T ∝ √m. Jika m menjadi 4m, maka T menjadi √4 = 2 kali semula."),
+
+mk("Massa bandul sederhana digandakan, sedangkan panjang tali dan percepatan gravitasi tetap. Periode ayunannya ...",
+  "tetap, karena rumus T = 2π√(L/g) tidak memuat massa",
+  ["menjadi 2 kali semula","menjadi √2 kali semula","menjadi setengah kali semula"],1,
+  "Periode bandul hanya ditentukan oleh panjang tali (L) dan gravitasi (g). Secara matematis massa bandul tidak memengaruhi periode ayunan bandul murni."),
+
+mk("Bandul sederhana dengan panjang tali 2,5 m berayun di tempat dengan g = 10 m/s². Periode ayunannya adalah ...",
+  "π ≈ 3,14 s",
+  ["0,5 s","π/2 ≈ 1,57 s","2π ≈ 6,28 s"],3,
+  "T = 2π√(L/g) = 2π√(2,5/10) = 2π√0,25 = 2π(0,5) = π ≈ 3,14 s."),
+
+mk("Pada saat benda berada di simpangan maksimum (x = ±A), kondisi kecepatan dan percepatannya adalah ...",
+  "v = 0 dan besar percepatan maksimum (ω²A)",
+  ["v maksimum dan a = 0","v = 0 dan a = 0","v maksimum dan a maksimum"],0,
+  "Di x = ±A benda berhenti sesaat sebelum berbalik arah sehingga v = 0, sedangkan gaya pemulih terbesar sehingga |a| = ω²A (maksimum)."),
+
+mk("Pada saat benda melewati titik keseimbangan (x = 0), kondisi kecepatan dan percepatannya adalah ...",
+  "|v| maksimum (ωA) dan a = 0",
+  ["v = 0 dan a maksimum","v = 0 dan a = 0","v = ωA dan a = ω²A"],1,
+  "Di x = 0 gaya pemulih nol sehingga a = 0, tetapi seluruh energi berupa energi kinetik sehingga kelajuan maksimum, v = ωA."),
+
+mk("Sebuah benda bergetar dengan amplitudo 5 cm dan frekuensi sudut 10 rad/s. Kecepatan maksimum dan percepatan maksimumnya berturut-turut adalah ...",
+  "0,5 m/s dan 5 m/s²",
+  ["50 m/s dan 500 m/s²","0,5 m/s dan 50 m/s²","2 m/s dan 20 m/s²"],2,
+  "A = 5 cm = 0,05 m. v_maks = ωA = 10 × 0,05 = 0,5 m/s. a_maks = ω²A = 100 × 0,05 = 5 m/s². Perhatikan konversi satuan cm ke m."),
+
+mk("Benda bermassa 0,5 kg dipasang pada pegas (k = 200 N/m), lalu ditarik 10 cm dan dilepaskan. Percepatan maksimumnya adalah ...",
+  "40 m/s²",
+  ["2 m/s²","20 m/s²","4 m/s²"],3,
+  "ω = √(k/m) = √(200/0,5) = 20 rad/s. a_maks = ω²A = 20² × 0,1 = 40 m/s²."),
+
+mk("Sebuah benda bergerak harmonis dengan x(t) = A cos(ωt). Pada saat t = T/4, kondisi benda adalah ...",
+  "x = 0, kecepatan maksimum ke arah kiri (−ωA), dan a = 0",
+  ["x = +A, v = 0, dan a = −ω²A","x = −A, v = 0, dan a = +ω²A","x = 0, v = 0, dan a maksimum"],0,
+  "Dengan x = A cos(ωt), pada t = T/4 diperoleh ωt = π/2 sehingga x = 0, v = −Aω sin(π/2) = −ωA (maksimum, ke kiri), dan a = −ω²A cos(π/2) = 0."),
+
+mk("Pernyataan yang benar tentang energi mekanik sistem pegas-massa ideal pada GHS adalah ...",
+  "Em = Ep + Ek = ½kA² dan nilainya selalu konstan",
+  ["Em = ½mv² dan berubah mengikuti kecepatan","Em maksimum di titik setimbang dan nol di simpangan maksimum","Em = kA dan bertambah seiring waktu"],1,
+  "Pada sistem ideal (tanpa redaman) energi mekanik kekal: Em = Ep + Ek = ½kA². Energi hanya berubah bentuk antara energi potensial pegas dan energi kinetik."),
+
+mk("Di titik keseimbangan (x = 0), komposisi energi sistem pegas-massa adalah ...",
+  "Ep = 0% dan Ek = 100%",
+  ["Ep = 100% dan Ek = 0%","Ep = 50% dan Ek = 50%","Ep = 0% dan Ek = 0%"],2,
+  "Ep = ½kx² = 0 saat x = 0, sehingga seluruh energi mekanik berupa energi kinetik (Ek = ½mv_maks² = ½kA²)."),
+
+mk("Sistem pegas dengan k = 200 N/m bergetar dengan amplitudo 0,1 m. Energi mekaniknya adalah ...",
+  "1 J",
+  ["10 J","2 J","0,1 J"],3,
+  "Em = ½kA² = ½ × 200 × (0,1)² = ½ × 200 × 0,01 = 1 J. Kesalahan umum adalah lupa mengkuadratkan amplitudo."),
+
+mk("Pada saat simpangan benda x = A/2, persentase energi kinetik terhadap energi mekanik total adalah ...",
+  "75%",
+  ["25%","50%","100%"],0,
+  "Ep = ½k(A/2)² = ¼(½kA²) = 25% dari Em. Karena Em = Ep + Ek, maka Ek = 100% − 25% = 75%."),
+
+mk("Contoh pemanfaatan getaran secara sengaja di dunia industri adalah ...",
+  "vibrating screen untuk proses penyaringan material",
+  ["vibration isolator pada fondasi mesin","damper untuk meredam osilasi","mendesain frekuensi natural jauh dari frekuensi kerja mesin"],1,
+  "Getaran dimanfaatkan pada vibrating screen (penyaringan), vibrating compactor (pemadatan), dan vibrating feeder/conveyor (pemindahan material). Pilihan lainnya adalah cara MENGENDALIKAN getaran."),
+
+mk("Berikut ini yang BUKAN merupakan cara mengendalikan getaran di industri adalah ...",
+  "menyamakan frekuensi kerja mesin dengan frekuensi natural strukturnya",
+  ["memasang damping (peredam getaran)","memasang isolator getaran (vibration isolator)","mendesain frekuensi natural yang tepat"],2,
+  "Menyamakan frekuensi kerja dengan frekuensi natural justru menimbulkan resonansi sehingga amplitudo meningkat tajam dan membahayakan. Pengendalian dilakukan dengan damping, isolator, serta menjauhi kondisi resonansi."),
+
+mk("Pada sistem suspensi kendaraan, pembagian fungsi antara pegas dan peredam hidrolik adalah ...",
+  "pegas menyerap dan menyimpan energi dari benturan jalan, peredam hidrolik mengendalikan osilasinya",
+  ["pegas mengendalikan osilasi, peredam hidrolik menyimpan energi","keduanya hanya berfungsi menambah getaran","peredam hidrolik menggantikan fungsi pegas sepenuhnya"],3,
+  "Pegas (GHS) menyerap dan menyimpan energi benturan, tetapi jika sendirian akan terus berosilasi. Peredam hidrolik (damper) menyerap energi osilasi sehingga getaran cepat mereda."),
+
+mk("Dalam condition monitoring dan predictive maintenance, perubahan pola getaran dari kondisi ideal digunakan untuk ...",
+  "mendeteksi ketidakseimbangan (imbalance) atau keausan bearing sebelum mesin mati total",
+  ["menaikkan massa mesin agar periode getaran lebih besar","menghilangkan kebutuhan perawatan mesin","menentukan warna cat mesin yang sesuai"],0,
+  "Sensor getaran memantau pergeseran amplitudo dan frekuensi. Perubahan dari pola osilasi ideal menandakan masalah seperti imbalance atau bearing aus, sehingga perawatan dapat dilakukan sebelum terjadi kerusakan besar."),
+
+mk("Sebuah sistem memiliki simpangan x(t) = 0,10 e^(−0,5t) cos(9,95t) meter. Jenis getaran dan amplitudonya pada t = 4 s adalah ...",
+  "getaran teredam kurang (underdamped); A(4) ≈ 0,0135 m",
+  ["underdamped; A(4) ≈ 0,0607 m","getaran tanpa redaman; A(4) = 0,10 m","underdamped; A(4) ≈ 0,0368 m"],1,
+  "Bentuk x(t) = A₀ e^(−βt) cos(ω_d t) menandakan getaran teredam kurang. A(4) = 0,10 e^(−0,5×4) = 0,10 e^(−2) ≈ 0,10 × 0,1353 ≈ 0,0135 m. Amplitudo mengecil karena energi berkurang akibat redaman."),
+
+mk("Mesin 10 kg dipasang pada pegas k = 4.000 N/m dan peredam c = 100 Ns/m, lalu menerima gaya periodik F(t) = 500 sin(20t) N. Kondisi sistem tersebut adalah ...",
+  "ω_n = 20 rad/s sama dengan frekuensi gaya luar, sehingga terjadi resonansi (amplitudo steady-state ≈ 0,25 m dan hanya dibatasi redaman)",
+  ["ω_n = 200 rad/s, jauh dari 20 rad/s sehingga sistem aman","ω_n = 40 rad/s sehingga getaran meredam dengan sendirinya","tidak ada resonansi karena pegas tidak memiliki frekuensi natural"],2,
+  "ω_n = √(k/m) = √(4000/10) = 20 rad/s, tepat sama dengan frekuensi gaya luar (20 rad/s). Suku (k − mω²) = 4000 − 10(400) = 0 sehingga A = F₀/(cω) = 500/(100×20) = 0,25 m. Jika frekuensi gaya luar mendekati frekuensi natural, amplitudo dapat meningkat tajam (resonansi), sehingga sistem damping penting untuk keselamatan kerja.")
+];
+
+/* ===== STATE ===== */
+var LS_PREFIX = "kuis_fisdas_p12_";
+var user = null, answers = [], cur = 0;
+var $ = function(id){return document.getElementById(id);};
+var LETTERS = ["A","B","C","D"];
+
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function show(id){ ["screenStart","screenQuiz","screenResult"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); }); window.scrollTo(0,0); }
+
+/* ===== START ===== */
+$("btnStart").onclick = function(){
+  var nama = $("nama").value.trim(), nim = $("nim").value.trim().replace(/\s+/g,""), prodi = $("prodi").value;
+  var err = $("startErr");
+  if(nama.length < 3){ err.textContent = "Isi nama lengkap minimal 3 karakter."; return; }
+  if(!/^[0-9A-Za-z]{5,20}$/.test(nim)){ err.textContent = "NIM harus 5–20 karakter (huruf/angka tanpa spasi)."; return; }
+  err.textContent = "";
+  var saved = lsGet(LS_PREFIX + nim);
+  if(saved){
+    try{ var r = JSON.parse(saved); showResult(r, true); return; }catch(e){}
+  }
+  user = {nama:nama, nim:nim, prodi:prodi};
+  answers = new Array(QUESTIONS.length).fill(-1);
+  cur = 0;
+  $("who").textContent = nama + " · " + nim + " · " + prodi;
+  buildGrid(); renderQ(); show("screenQuiz");
+};
+
+/* ===== QUIZ ===== */
+function buildGrid(){
+  var g = $("grid"); g.innerHTML = "";
+  QUESTIONS.forEach(function(_,i){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = i+1; b.setAttribute("aria-label","Soal "+(i+1));
+    b.onclick = function(){ cur = i; renderQ(); window.scrollTo(0,0); };
+    g.appendChild(b);
+  });
+}
+function renderQ(){
+  var q = QUESTIONS[cur];
+  $("qno").textContent = "Soal " + (cur+1) + " dari " + QUESTIONS.length;
+  $("qtext").textContent = q.q;
+  var box = $("opts"); box.innerHTML = "";
+  q.o.forEach(function(t,i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt" + (answers[cur]===i ? " sel" : "");
+    var l = document.createElement("span"); l.className = "l"; l.textContent = LETTERS[i];
+    var s = document.createElement("span"); s.textContent = t;
+    b.appendChild(l); b.appendChild(s);
+    b.onclick = function(){ answers[cur] = i; renderQ(); };
+    box.appendChild(b);
+  });
+  var done = answers.filter(function(a){return a>=0;}).length;
+  $("counter").textContent = "Terjawab " + done + "/" + QUESTIONS.length;
+  $("progBar").style.width = (done/QUESTIONS.length*100) + "%";
+  $("btnPrev").disabled = cur===0;
+  $("btnNext").disabled = cur===QUESTIONS.length-1;
+  $("unans").textContent = done < QUESTIONS.length ? (QUESTIONS.length-done) + " soal belum dijawab" : "Semua soal sudah dijawab";
+  Array.prototype.forEach.call($("grid").children, function(b,i){
+    b.className = (answers[i]>=0 ? "done " : "") + (i===cur ? "cur" : "");
+  });
+}
+$("btnPrev").onclick = function(){ if(cur>0){cur--; renderQ();} };
+$("btnNext").onclick = function(){ if(cur<QUESTIONS.length-1){cur++; renderQ();} };
+
+$("btnFinish").onclick = function(){
+  var empty = answers.filter(function(a){return a<0;}).length;
+  var msg = empty ? "Masih ada " + empty + " soal belum dijawab (dihitung salah). Kumpulkan sekarang?" : "Kumpulkan jawaban sekarang? Kuis tidak dapat diulang.";
+  if(!window.confirm(msg)) return;
+  var correct = 0;
+  answers.forEach(function(a,i){ if(a===QUESTIONS[i].a) correct++; });
+  var res = {
+    nama:user.nama, nim:user.nim, prodi:user.prodi,
+    answers:answers.slice(), correct:correct, empty:empty,
+    score: Math.round(correct/QUESTIONS.length*1000)/10,
+    time: new Date().toLocaleString("id-ID",{dateStyle:"full",timeStyle:"short"})
+  };
+  lsSet(LS_PREFIX + user.nim, JSON.stringify(res));
+  showResult(res, false);
+};
+
+/* ===== RESULT ===== */
+function predikat(s){
+  if(s>=85) return "Sangat Baik";
+  if(s>=70) return "Baik";
+  if(s>=55) return "Cukup";
+  return "Perlu Belajar Ulang";
+}
+function showResult(r, locked){
+  $("lockNote").classList.toggle("hidden", !locked);
+  $("rNama").textContent = r.nama;
+  $("rNim").textContent = r.nim;
+  $("rProdi").textContent = r.prodi;
+  $("rTime").textContent = r.time;
+  $("rScore").textContent = r.score;
+  $("ring").style.setProperty("--p", r.score);
+  $("rPred").textContent = "Predikat: " + predikat(r.score);
+  var wrong = QUESTIONS.length - r.correct - r.empty;
+  $("cOk").textContent = "Benar: " + r.correct;
+  $("cBad").textContent = "Salah: " + wrong;
+  $("cEmpty").textContent = "Kosong: " + r.empty;
+
+  var rv = $("review"); rv.innerHTML = "";
+  QUESTIONS.forEach(function(q,i){
+    var a = r.answers[i], ok = a===q.a;
+    var d = document.createElement("div"); d.className = "rv " + (ok ? "ok" : "bad");
+    var h = document.createElement("h3");
+    h.textContent = (i+1) + ". " + q.q + (ok ? "  ✔" : "  ✘");
+    d.appendChild(h);
+    q.o.forEach(function(t,j){
+      var o = document.createElement("div"); o.className = "o";
+      var tag = "";
+      if(j===q.a){ o.className += " c"; tag = "  ← Jawaban benar"; }
+      else if(j===a){ o.className += " w"; tag = "  ← Jawaban Anda"; }
+      if(j===q.a && j===a) tag = "  ← Jawaban Anda (benar)";
+      o.textContent = LETTERS[j] + ". " + t + tag;
+      d.appendChild(o);
+    });
+    if(a<0){ var n = document.createElement("div"); n.className="o"; n.style.color="#8e281d"; n.textContent = "Tidak dijawab."; d.appendChild(n); }
+    var e = document.createElement("div"); e.className = "ex";
+    e.textContent = "Pembahasan: " + q.e;
+    d.appendChild(e);
+    rv.appendChild(d);
+  });
+  show("screenResult");
+}
+$("btnPdf").onclick = function(){
+  var old = document.title;
+  var n = $("rNim").textContent;
+  document.title = "Hasil_Kuis_GHS_" + n;
+  window.print();
+  document.title = old;
+};
+$("btnTop").onclick = function(){ window.scrollTo(0,0); };
+</script>
+</body>
+</html>
